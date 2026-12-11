@@ -3,6 +3,7 @@ package org.opendatamesh.platform.git.provider.gitlab.resources.getrepository;
 import org.opendatamesh.platform.git.model.RepositoryOwnerType;
 import org.opendatamesh.platform.git.model.Repository;
 import org.opendatamesh.platform.git.model.RepositoryVisibility;
+import org.opendatamesh.platform.git.provider.gitlab.resources.GitLabRepositoryOwners;
 
 public abstract class GitLabGetRepositoryMapper {
 
@@ -11,8 +12,11 @@ public abstract class GitLabGetRepositoryMapper {
             return null;
         }
 
-        String ownerId = projectRes.getCreatorId() != null ? String.valueOf(projectRes.getCreatorId()) :
-                (projectRes.getNamespace() != null ? String.valueOf(projectRes.getNamespace().getId()) : null);
+        GitLabGetRepositoryNamespaceRes namespace = projectRes.getNamespace();
+        String ownerId = GitLabRepositoryOwners.ownerId(
+                namespace != null ? namespace.getKind() : null,
+                namespace != null ? namespace.getId() : null,
+                projectRes.getCreatorId());
 
         return new Repository(
                 String.valueOf(projectRes.getId()),
@@ -21,7 +25,7 @@ public abstract class GitLabGetRepositoryMapper {
                 projectRes.getHttpUrlToRepo(),
                 projectRes.getSshUrlToRepo(),
                 projectRes.getDefaultBranch(),
-                RepositoryOwnerType.ACCOUNT, // Default to ACCOUNT
+                GitLabRepositoryOwners.ownerType(namespace != null ? namespace.getKind() : null),
                 ownerId,
                 projectRes.getVisibility().equals("private") ? RepositoryVisibility.PRIVATE
                         : RepositoryVisibility.PUBLIC

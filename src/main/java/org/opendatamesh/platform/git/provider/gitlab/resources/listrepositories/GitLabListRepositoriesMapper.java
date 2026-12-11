@@ -3,6 +3,7 @@ package org.opendatamesh.platform.git.provider.gitlab.resources.listrepositories
 import org.opendatamesh.platform.git.model.RepositoryOwnerType;
 import org.opendatamesh.platform.git.model.Repository;
 import org.opendatamesh.platform.git.model.RepositoryVisibility;
+import org.opendatamesh.platform.git.provider.gitlab.resources.GitLabRepositoryOwners;
 
 public abstract class GitLabListRepositoriesMapper {
 
@@ -12,8 +13,11 @@ public abstract class GitLabListRepositoriesMapper {
             return null;
         }
 
-        String ownerId = projectRes.getCreatorId() != null ? String.valueOf(projectRes.getCreatorId()) :
-                (projectRes.getNamespace() != null ? String.valueOf(projectRes.getNamespace().getId()) : null);
+        GitLabListRepositoriesNamespaceRes namespace = projectRes.getNamespace();
+        String ownerId = GitLabRepositoryOwners.ownerId(
+                namespace != null ? namespace.getKind() : null,
+                namespace != null ? namespace.getId() : null,
+                projectRes.getCreatorId());
 
         return new Repository(
                 String.valueOf(projectRes.getId()),
